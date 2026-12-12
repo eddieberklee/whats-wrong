@@ -1,9 +1,12 @@
 import http from "node:http";
 import { randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
-import { report, scrape, marketplace, productImage } from "./reviews.mjs";
+import { scrape } from "./scrape.mjs";
+import { marketplace } from "./reviews.mjs";
+import { prepare } from "./prepare.mjs";
 import { diagnose } from "./engine.mjs";
 import { sample } from "./sample.mjs";
+import { savedKey } from "./saved.mjs";
 const port = Number(process.env.PORT || 4317);
 const reports = new Map();
 const files = {
@@ -20,47 +23,11 @@ const types = {
   woff2: "font/woff2",
   svg: "image/svg+xml",
 };
-function save(data, example) {
-  const result = report(data);
-  result.example = !!example;
-  result.limitations = Array.isArray(data.limitations)
-    ? data.limitations
-        .filter((x) => typeof x === "string")
-        .slice(0, 30)
-        .map((x) => x.slice(0, 350))
-    : [];
-  result.signals = Array.isArray(data.signals)
-    ? data.signals
-        .filter((s) => s && typeof s.source === "string" && (s.text || s.title))
-        .slice(0, 300)
-        .map((s) => ({
-          source: s.source.slice(0, 60),
-          image: productImage(s.image),
-          productUrl: marketplace(s.productUrl) ? s.productUrl : undefined,
-          negative: typeof s.negative === "boolean" ? s.negative : undefined,
-          product:
-            typeof s.product === "string" ? s.product.slice(0, 120) : undefined,
-          title: String(s.title || "").slice(0, 160),
-          text: String(s.text || "").slice(0, 1500),
-          url:
-            typeof s.url === "string" && /^https:\/\//i.test(s.url)
-              ? s.url
-              : undefined,
-        }))
-    : [];
-  result.keywords = Array.isArray(data.keywords)
-    ? data.keywords
-        .filter(
-          (k) =>
-            typeof k?.term === "string" &&
-            Number.isSafeInteger(k.volume) &&
-            k.volume >= 0,
-        )
-        .slice(0, 100)
-        .map((k) => ({ term: k.term.slice(0, 100), volume: k.volume }))
-    : [];
-  const id = randomUUID();
+function save(data, example, key) {
+  const result = prepare(data, example);
+  const id = key || randomUUID();
   result.reportPath = "/?report=" + id;
+  if (key) return result;
   if (reports.size >= 30) reports.delete(reports.keys().next().value);
   reports.set(id, result);
   return result;
@@ -75,7 +42,9 @@ for (const name of await readdir(
     new URL("./.local-reports/" + name, import.meta.url),
     "utf8",
   );
-  saved.set(domain, JSON.parse(file));
+  const evidence = JSON.parse(file);
+  const key = evidence.targetUrl ? savedKey(evidence.targetUrl) : domain;
+  saved.set(key, save(evidence, false, key));
 }
 http
   .createServer(async (req, res) => {
@@ -95,7 +64,9 @@ http
       if (req.method === "GET") {
         if (pathname === "/api/saved") return json([...saved.keys()]);
         if (pathname === "/api/report") {
-          const r = reports.get(searchParams.get("id"));
+          const r =
+            saved.get(searchParams.get("id")) ||
+            reports.get(searchParams.get("id"));
           return r
             ? json(r)
             : json(
@@ -145,8 +116,8 @@ http
           target.password
         )
           throw Error("Use a public company website.");
-        const name = target.hostname.replace(/^www\./, "");
-        if (saved.has(name)) return json(save(saved.get(name)));
+        const name = savedKey(target);
+        if (saved.has(name)) return json(saved.get(name));
       }
       if (data.listing || marketplace(data.url))
         return json(save({ reviews: await scrape(data.url) }));

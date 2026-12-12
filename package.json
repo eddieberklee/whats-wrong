@@ -9,7 +9,9 @@
   "scripts": {
     "start": "node server.mjs",
     "test": "node --test",
-    "format": "prettier --write public/*.js public/*.css public/*.html *.mjs package.json"
+    "format": "prettier --write public/*.js public/*.css public/*.html *.mjs package.json",
+    "build": "node publish.mjs",
+    "deploy": "npm run build && wrangler deploy"
   },
   "dependencies": {
     "@fontsource-variable/dm-sans": "^5.3.1",
@@ -18,7 +20,8 @@
     "lucide-static": "^1.91.0"
   },
   "devDependencies": {
-    "prettier": "^3.10.2"
+    "prettier": "^3.10.2",
+    "wrangler": "^4.173.1"
   },
   "overrides": {
     "css-what": "8.1.0"

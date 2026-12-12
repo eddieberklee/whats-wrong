@@ -45,6 +45,11 @@ function mark(s) {
   );
 }
 const symbols = {
+  "Display failures": "smartphone",
+  "Missing promotional credit": "ticket",
+  "Camera quality": "camera",
+  "Battery & charging": "battery",
+  "Warranty & repairs": "shield-check",
   "Surface defects": "scan-search",
   "Missing parts": "package",
   Assembly: "wrench",
@@ -90,7 +95,18 @@ function show(result) {
     data.reviews.map((r) => r.product),
     "All competitors",
   );
-  $("#sample").textContent = data.example ? "Sample data" : "Local report";
+  $("#sample").textContent = data.example
+    ? "Sample data"
+    : data.snapshot
+      ? "Saved · negative excerpts"
+      : data.temporary
+        ? "This tab only"
+        : "Local report";
+  if (data.temporary) {
+    const key = "tab-" + crypto.randomUUID();
+    data.reportPath = "/?report=" + key;
+    sessionStorage.setItem(key, JSON.stringify(data));
+  }
   $("#kind").textContent = data.title;
   if (!data.example && location.search !== data.reportPath.slice(1))
     history.pushState(null, "", data.reportPath);
@@ -199,8 +215,7 @@ function render() {
   if (view === "Overview") {
     html =
       '<div class="summary"><b>' +
-      rows.length +
-      "</b> entries <span>·</span> <b>" +
+      (data.snapshot ? "" : rows.length + "</b> entries <span>·</span> <b>") +
       negatives.length +
       "</b> negative comments <span>·</span> <b>" +
       sourceCount +
@@ -245,7 +260,11 @@ function render() {
             names.length +
             " source" +
             (names.length === 1 ? "" : "s") +
-            '</span></div><button class="blue evidence" data-issue="' +
+            '</span></div><div class="solution"><strong>' +
+            icon("lightbulb") +
+            "Suggested fix</strong><p>" +
+            esc(f.fix) +
+            '</p></div><button class="blue evidence" data-issue="' +
             esc(f.title) +
             '">View ' +
             f.items.length +
@@ -263,7 +282,9 @@ function render() {
     html +=
       '<div class="section line"><h2>Competitor breakdown</h2><button class="blue" data-go="Reviews">All reviews ' +
       icon("arrow-right") +
-      '</button></div><div class="panel scroll"><table><thead><tr><th>Competitor</th><th>Source</th><th>Entries</th><th>Negative</th><th>Most common issue</th></tr></thead><tbody>';
+      '</button></div><div class="panel scroll"><table><thead><tr><th>Competitor</th><th>Source</th><th>Comments</th>' +
+      (data.snapshot ? "" : "<th>Negative</th>") +
+      "<th>Most common issue</th></tr></thead><tbody>";
     for (const product of unique(rows.map((r) => r.product))) {
       const group = rows.filter((r) => r.product === product),
         bad = group.filter((r) => r.topic);
@@ -282,9 +303,9 @@ function render() {
         esc(product) +
         '">' +
         group.length +
-        " reviews</button>" +
-        "</td><td>" +
-        bad.length +
+        (group.length === 1 ? " comment" : " comments") +
+        "</button>" +
+        (data.snapshot ? "" : "</td><td>" + bad.length) +
         "</td><td>" +
         (first?.[1] ? esc(first[0]) : "—") +
         "</td></tr>";
@@ -539,7 +560,7 @@ $("#add").onclick = () => {
         );
       if (!payload || !Array.isArray(payload.reviews))
         throw Error("Import JSON with a reviews array.");
-      if (data && !data.example) {
+      if (data && !data.example && !data.snapshot) {
         for (const key of ["reviews", "signals", "keywords", "limitations"])
           payload[key] = [...(data[key] || []), ...(payload[key] || [])];
         payload.query ??= data.title;
@@ -581,7 +602,10 @@ $("#lookup").onsubmit = async (e) => {
       url.password
     )
       throw Error("Enter a public company URL, such as example.com.");
-    const lookup = await api("/api/diagnose", { url: url.href, company: true });
+    const lookup = await api("/api/diagnose", {
+      url: url.origin + url.pathname,
+      company: true,
+    });
     if (lookup.reviews) {
       show(lookup);
       window.scrollTo(0, 0);
@@ -590,7 +614,7 @@ $("#lookup").onsubmit = async (e) => {
       $("#dialogTitle").textContent = url.hostname;
       $("#body form>p").textContent =
         "Check the suggested category. Copy the request to your agent, or choose another import method to add reviews directly.";
-      $("#business input").value = url.origin;
+      $("#business input").value = url.origin + url.pathname;
       $("#suggest input").value =
         lookup.title?.split(/[|–—]/)[0].trim() ||
         lookup.headline ||
@@ -609,7 +633,12 @@ $("#lookup").onsubmit = async (e) => {
 };
 try {
   if (id) {
-    show(await api("/api/report?id=" + encodeURIComponent(id)));
+    if (id.startsWith("tab-") && sessionStorage.getItem(id)) {
+      const stored = JSON.parse(sessionStorage.getItem(id));
+      stored.temporary = false;
+      show(stored);
+      $("#sample").textContent = "This tab only";
+    } else show(await api("/api/report?id=" + encodeURIComponent(id)));
     const chosen = decodeURIComponent(location.hash.slice(1));
     if (data.findings.some((f) => f.title === chosen)) {
       view = "Reviews";

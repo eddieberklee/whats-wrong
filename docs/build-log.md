@@ -1,5 +1,9 @@
 # Build log
 
+## 2026-12-12 — Public demo and second category
+
+Open the [Cloudflare demo](https://whats-wrong.icon-generator-edlee.workers.dev/) and choose either saved report. Each leading complaint now includes a suggested product test. Community discussions added four entries for keyboard stands and eleven for foldables. Display problems appear in 20 of 48 negative comments on competing phones across three platforms. The phone run added $0.03150 to the earlier $0.02660 in Micro charges. Counts describe the collected sample only. New domains still require agent research or imported evidence.
+
 ## 2026-12-12 — Product photos and links
 
 Matched all 99 reviews to three product photos by ASIN. Verified the three linked thumbnails on desktop and the source comments at 390 px. The listing photo represents the product family and may differ from the variant reviewed. Missing photos use a placeholder.

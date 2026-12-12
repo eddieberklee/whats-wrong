@@ -760,3 +760,31 @@ td .productCard strong {
     width: 250px;
   }
 }
+.card {
+  display: flex;
+  flex-direction: column;
+}
+.solution {
+  margin: 20px 0 16px;
+  padding: 14px 15px;
+  border-radius: 9px;
+  background: #f6f8fc;
+}
+.solution strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 13px;
+}
+.solution strong i {
+  color: var(--accent);
+}
+.solution p {
+  margin: 6px 0 0;
+  font-size: 14px;
+  color: #41516b;
+  line-height: 1.5;
+}
+.card .evidence {
+  margin-top: auto;
+}

@@ -2,6 +2,10 @@
 
 Learn from competitors’ unhappy customers before you ship. Start with a company URL, investigate comparable products, and see the three most frequent complaint topics, the platforms behind them, and the individual comments.
 
+[Open the app](https://whats-wrong.icon-generator-edlee.workers.dev/) · [Keyboard stands](https://whats-wrong.icon-generator-edlee.workers.dev/?report=whalebone.shop) · [iPhone Duo competitors](https://whats-wrong.icon-generator-edlee.workers.dev/?report=apple.com/iphone-duo)
+
+Both reports are saved research runs. For other URLs, use the generated agent request or import reviews. The public app holds new imports in the current browser session.
+
 ## Run locally
 
 Use Node 22.12+ and npm.
@@ -34,3 +38,16 @@ The engine uses English keyword rules and assigns one topic per comment. Ratings
 ### 2026-12-12 12:36 — First interactive report
 
 <img src="docs/journal/2026-12-12-overview.png" width="480" alt="Fictional travel mug competitor analysis">
+
+## Deploy to Cloudflare Workers
+
+After npm ci, sign in with `npx wrangler login`. Choose your own Worker name in wrangler.jsonc. Run `npm run deploy` for the fictional sample only. This replaces any saved examples on that Worker.
+
+To republish the two hackathon reports from the original machine, run the following with the reviewed JSON files in .local-reports.
+
+```sh
+npm run build -- whalebone.shop apple.com/iphone-duo
+npx wrangler deploy
+```
+
+The build includes selected complaint excerpts and product links. Raw reports stay outside Git and the public assets. The Worker needs no Micro key.

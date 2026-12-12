@@ -1,7 +1,42 @@
-import { load } from "cheerio";
-import { fetchPage } from "./engine.mjs";
+import { load } from "cheerio/slim";
 
 const rules = [
+  [
+    "Display failures",
+    /inner (?:screen|display)|internal display|outer display|folding (?:screen|crease)|display.{0,24}(?:flicker|shut off)|screen.{0,52}(?:black|broke|fail|flash|stop|crack|doesn.t work|damage|gone crazy)|(?:left|cover|front) screen|sticking the screen|when expanded does not function|tap to wake/i,
+    "Run repeated fold tests and check touch response at the crease. Offer a clear screen replacement price before purchase.",
+  ],
+  [
+    "Missing promotional credit",
+    /gift card|tarjeta de regalo|trade[ -]in/i,
+    "Show the promised credit, eligibility and delivery date in the order tracker. Add a way to report a missing credit.",
+  ],
+  [
+    "Camera quality",
+    /camera.{0,38}(?:terrible|horrible|went out|quality|sensors)|quality of camera|terrible cameras|lens.{0,24}condensation/i,
+    "Test indoor shots and lens fogging after temperature changes. Show unedited sample photos in matching conditions.",
+  ],
+  [
+    "Battery & charging",
+    /charging port|charg(?:e|ing).{0,40}(?:multiple|capped|fail)|battery.{0,20}(?:drain|night)|loses 30%|wallwort/i,
+    "Measure idle drain overnight and charging speed with common adapters. State which accessories come in the box.",
+  ],
+  [
+    "Buttons & controls",
+    /volume (?:rocker|buttons)|lock and unlock button/i,
+    "Cycle the volume keys during durability tests and provide an on-screen alternative if a button fails.",
+  ],
+  [
+    "Warranty & repairs",
+    /warranty|care plus|repair center/i,
+    "Show repair eligibility and expected out-of-pocket costs before customers book a service visit.",
+  ],
+  [
+    "Slipping & stability",
+    /slides off|non-slip pads|sliding off/i,
+    "Add non-slip feet and a raised front lip. Check that a fully loaded stand stays put when the desk moves.",
+  ],
+
   [
     "Missing parts",
     /missing (?:the |a |one |some )?(?:necessary )?(?:parts?|hardware|pieces?|bars?|rods?|screws?)|bars? missing|only came with one bar|rods? .{0,40}fallen out/i,
@@ -217,7 +252,13 @@ export function report({
       const text = clean(s?.text),
         source = s?.source === "YouTube comments" ? "YouTube" : s?.source;
       if (
-        !["Reddit", "YouTube"].includes(source) ||
+        ![
+          "Reddit",
+          "YouTube",
+          "Samsung Community",
+          "Linus Tech Tips",
+          "note.com",
+        ].includes(source) ||
         !text ||
         !(
           s.negative === true ||
@@ -359,13 +400,4 @@ export function extract(html, url) {
       "No readable rated reviews on this page. Paste reviews or use the Micro skill.",
     );
   return reviews;
-}
-export async function scrape(input) {
-  const u = new URL(input.includes("://") ? input : "https://" + input);
-  u.search = "";
-  u.hash = "";
-  if (!marketplace(u.href))
-    throw Error("Use an Amazon product URL or Etsy listing URL.");
-  const { html, url } = await fetchPage(u.href);
-  return extract(html, url);
 }
