@@ -661,3 +661,102 @@ summary {
     display: none;
   }
 }
+.productCard {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-width: 0;
+  max-width: 650px;
+  color: var(--ink);
+  white-space: normal;
+}
+.productCard .identity {
+  display: grid;
+  gap: 4px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.productCard strong {
+  font-size: 16px;
+  line-height: 1.3;
+}
+.productCard .listingTitle {
+  font-weight: 450;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--muted);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.productCard > i {
+  color: var(--blue);
+  width: 15px;
+}
+a.productCard:hover strong {
+  text-decoration: underline;
+  color: var(--blue);
+}
+.thumb {
+  display: grid;
+  place-items: center;
+  position: relative;
+  flex-shrink: 0;
+  width: 82px;
+  height: 82px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #f5f7fb;
+  border: 1px solid var(--line);
+  color: var(--muted);
+}
+.thumb img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  background: white;
+  padding: 4px;
+}
+td .thumb {
+  width: 62px;
+  height: 62px;
+}
+td .productCard {
+  width: clamp(285px, 32vw, 440px);
+}
+td .productCard strong {
+  font-size: 14px;
+}
+.comment .byline {
+  margin-top: 15px;
+}
+.comment blockquote {
+  margin: 9px 0;
+}
+.comment .stars {
+  margin-left: 5px;
+}
+@media (max-width: 600px) {
+  .thumb {
+    width: 68px;
+    height: 68px;
+  }
+  .productCard {
+    gap: 10px;
+  }
+  .productCard strong {
+    font-size: 14px;
+  }
+  .productCard .listingTitle {
+    font-size: 12px;
+  }
+  td {
+    padding: 10px 12px;
+  }
+  td .productCard {
+    width: 250px;
+  }
+}

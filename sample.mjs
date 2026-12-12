@@ -82,18 +82,21 @@ export function sample(source) {
       {
         source: "YouTube",
         negative: true,
+        product: "Orbit Commuter",
         title: "Lid test",
         text: "Mine spills even when the slider is shut.",
       },
       {
         source: "Reddit",
         negative: true,
+        product: "Fieldwork Tumbler",
         title: "Handle issue",
         text: "Two weeks in and the handle snapped right off.",
       },
       {
         source: "Reddit",
         negative: true,
+        product: "Summit Travel Mug",
         title: "Commute with a full mug",
         text: "I carry mine in a zip bag ever since it soaked my backpack.",
       },

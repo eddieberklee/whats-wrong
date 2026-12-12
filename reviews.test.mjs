@@ -88,3 +88,44 @@ test("Micro result envelope is unwrapped and provider errors remain visible", ()
     { query: { domain: "example.org" } },
   );
 });
+test("matches photos by listing id, preserving review permalinks", () => {
+  const image = "https://m.media-amazon.com/images/I/stand.jpg";
+  const url = "https://www.amazon.com/gp/customer-reviews/R123456789";
+  const r = report({
+    reviews: [
+      {
+        text: "Broken",
+        rating: 1,
+        source: "Amazon",
+        product: "B012345678",
+        url,
+      },
+    ],
+    signals: [
+      {
+        title: "Stand",
+        image,
+        url: "https://www.amazon.com/title/dp/B012345678",
+      },
+    ],
+  });
+  assert.equal(r.reviews[0].url, url);
+  assert.equal(r.reviews[0].productUrl, "https://www.amazon.com/dp/B012345678");
+  assert.equal(r.reviews[0].image, image);
+  assert.equal(r.reviews[0].productTitle, "Stand");
+});
+test("keeps Etsy product and comment URLs separate and ignores untrusted images", () => {
+  const r = report({
+    reviews: [
+      {
+        text: "Cracked",
+        rating: 1,
+        source: "Etsy",
+        productUrl: "https://www.etsy.com/listing/123/mug",
+        image: "https://evil.example/photo.jpg",
+      },
+    ],
+  });
+  assert.equal(r.reviews[0].productUrl, "https://www.etsy.com/listing/123");
+  assert.equal(r.reviews[0].image, undefined);
+});

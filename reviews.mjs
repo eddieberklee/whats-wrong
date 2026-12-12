@@ -93,6 +93,52 @@ export function marketplace(url) {
 }
 const clean = (v, max = 3000) =>
   typeof v === "string" ? v.trim().replace(/\s+/g, " ").slice(0, max) : "";
+export function productImage(value) {
+  try {
+    const u = new URL(value);
+    if (
+      u.protocol === "https:" &&
+      !u.username &&
+      !u.password &&
+      !u.port &&
+      [
+        "m.media-amazon.com",
+        "images-na.ssl-images-amazon.com",
+        "i.etsystatic.com",
+      ].includes(u.hostname)
+    )
+      return u.href;
+  } catch {}
+}
+function listing(value) {
+  const source = marketplace(value);
+  if (!source) return;
+  const u = new URL(value);
+  if (source === "Etsy")
+    return u.origin + "/listing/" + u.pathname.match(/\/listing\/(\d+)/)[1];
+  return (
+    u.origin.replace("://amazon.", "://www.amazon.") +
+    "/dp/" +
+    u.pathname
+      .match(/\/(?:dp|gp\/product|product-reviews)\/([a-z0-9]{10})/i)[1]
+      .toUpperCase()
+  );
+}
+function productDetails(row, catalog) {
+  const asin = row.asin || row.product;
+  const productUrl =
+    listing(row.productUrl) ||
+    listing(row.url) ||
+    (row.source === "Amazon" && /^[A-Z0-9]{10}$/.test(asin)
+      ? "https://www.amazon.com/dp/" + asin
+      : undefined);
+  const info = catalog.get(productUrl);
+  return {
+    productUrl,
+    productTitle: clean(row.productTitle || info?.title, 200),
+    image: productImage(row.image) || productImage(info?.image),
+  };
+}
 export function report({
   reviews = [],
   query,
@@ -107,6 +153,15 @@ export function report({
     reviews.length > 1000
   )
     throw Error("Supply 1 to 1,000 reviews with star ratings.");
+  const catalog = new Map();
+  for (const item of [
+    ...(Array.isArray(signals) ? signals : []),
+    ...(Array.isArray(etsy) ? etsy : []),
+    amazon,
+  ]) {
+    const url = listing(item?.url);
+    if (url) catalog.set(url, item);
+  }
   const seen = new Set(),
     rows = [];
   for (const r of reviews) {
@@ -130,7 +185,12 @@ export function report({
       clean(r.product, 120) ||
       (source === "Amazon" && clean(amazon?.title, 120)) ||
       "Unnamed product";
-    const key = JSON.stringify([source, product, text.toLowerCase()]);
+    const details = productDetails(r, catalog);
+    const key = JSON.stringify([
+      source,
+      details.productUrl || product,
+      text.toLowerCase(),
+    ]);
     if (seen.has(key)) continue;
     seen.add(key);
     const title = clean(r.title, 200);
@@ -141,6 +201,7 @@ export function report({
     rows.push({
       source,
       product,
+      ...details,
       rating,
       text,
       title,
@@ -176,7 +237,8 @@ export function report({
       seen.add(key);
       rows.push({
         source,
-        product: clean(s.product, 120) || "Community discussion",
+        product: clean(s.product, 120) || "Product unspecified",
+        ...productDetails(s, catalog),
         rating: null,
         text,
         title: "",
@@ -236,6 +298,10 @@ export function extract(html, url) {
       $("#productTitle, h1").first().text() || $("title").text(),
       120,
     );
+  const image = productImage(
+    $("#landingImage").attr("src") ||
+      $('meta[property="og:image"]').attr("content"),
+  );
   const reviews = [];
   function add(text, stars, title) {
     const rating = Number(
@@ -244,7 +310,7 @@ export function extract(html, url) {
         .match(/^([1-5])(?:[.,]0+)?(?:\s|$)/)?.[1],
     );
     if (clean(text) && rating)
-      reviews.push({ text, rating, title, source, product, url });
+      reviews.push({ text, rating, title, source, product, url, image });
   }
   if (source === "Amazon")
     $('[data-hook="review"]').each((_, el) => {

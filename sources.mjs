@@ -233,6 +233,7 @@ export function normalize(query, outputs) {
           compact({
             source: "Amazon",
             title: str(item.title),
+            image: str(item.image),
             text: details.join(" | "),
             url: str(item.url),
           }),
@@ -323,7 +324,9 @@ export function normalize(query, outputs) {
             .join(" | ");
         const url = str(key === "meta" ? item.ad_url : item.url);
         if (title || text)
-          report.signals.push(compact({ source, title, text, url }));
+          report.signals.push(
+            compact({ source, title, text, url, image: str(item.image) }),
+          );
       }
     }
     if (

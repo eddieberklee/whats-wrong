@@ -99,13 +99,57 @@ function show(result) {
   expanded = false;
   render();
 }
-function review(r) {
-  return (
-    '<article><div class="byline">' +
-    mark(r.source) +
-    "<strong>" +
+function productCard(r) {
+  const swatches = {
+    "Summit Travel Mug": "#547e70",
+    "Clayline Studio Cup": "#cd8162",
+    "Orbit Commuter": "#436693",
+    "Fieldwork Tumbler": "#c89f4d",
+  };
+  const color =
+    data.example && Object.hasOwn(swatches, r.product) && swatches[r.product];
+  const placeholder = color
+    ? '<svg viewBox="0 0 64 64" width="56" aria-hidden="true"><path fill="' +
+      color +
+      '" d="M15 14h34l-4 40q-1 5-6 5H25q-5 0-6-5Z"/><path d="M22 16l3 37" stroke="#fff" stroke-opacity=".26" stroke-width="5"/><rect x="13" y="10" width="38" height="7" rx="3" fill="#233049"/><rect x="19" y="6" width="26" height="6" rx="3" fill="#475974"/></svg>'
+    : icon("package");
+  const photo =
+    '<span class="thumb">' +
+    placeholder +
+    (r.image
+      ? '<img loading="eager" alt="" referrerpolicy="no-referrer" src="' +
+        esc(r.image) +
+        '">'
+      : "") +
+    "</span>";
+  const name =
+    '<span class="identity"><strong>' +
     esc(r.product) +
-    "</strong> · " +
+    "</strong>" +
+    (r.productTitle && r.productTitle !== r.product
+      ? '<span class="listingTitle">' + esc(r.productTitle) + "</span>"
+      : "") +
+    "</span>";
+  return r.productUrl
+    ? '<a class="productCard" href="' +
+        esc(r.productUrl) +
+        '" target="_blank" rel="noopener noreferrer">' +
+        photo +
+        name +
+        icon("external-link") +
+        "</a>"
+    : '<div class="productCard">' + photo + name + "</div>";
+}
+function review(r) {
+  const sourceLink =
+    r.productUrl && /\/(dp|listing|gp\/product)\//i.test(r.url)
+      ? ""
+      : link(r.url, "Open source");
+  return (
+    '<article class="comment">' +
+    productCard(r) +
+    '<div class="byline">' +
+    mark(r.source) +
     esc(r.source) +
     (r.rating
       ? '<span class="stars" aria-label="' +
@@ -121,12 +165,7 @@ function review(r) {
     '”</blockquote><div class="line"><small>' +
     esc(r.topic || "4–5 stars") +
     "</small>" +
-    link(
-      r.url,
-      r.url?.includes("/dp/") || r.url?.includes("/listing/")
-        ? "View listing"
-        : "Open source",
-    ) +
+    sourceLink +
     "</div></article>"
   );
 }
@@ -232,16 +271,18 @@ function render() {
         .map((f) => [f.title, bad.filter((r) => r.topic === f.title).length])
         .sort((a, b) => b[1] - a[1])[0];
       html +=
-        '<tr><td><button data-product="' +
-        esc(product) +
-        '">' +
-        esc(product) +
-        "</button></td><td>" +
+        "<tr><td>" +
+        productCard(group.find((r) => r.image) || group[0]) +
+        "</td><td>" +
         unique(group.map((r) => r.source))
           .map((s) => mark(s) + " " + esc(s))
           .join(" ") +
         "</td><td>" +
+        '<button class="blue" data-product="' +
+        esc(product) +
+        '">' +
         group.length +
+        " reviews</button>" +
         "</td><td>" +
         bad.length +
         "</td><td>" +
@@ -323,6 +364,10 @@ function render() {
       data.limitations.map((x) => "<p>" + esc(x) + "</p>").join("") +
       "</details>";
   $("#content").innerHTML = html;
+  document.querySelectorAll(".thumb img").forEach((img) => {
+    img.onerror = () => img.remove();
+    if (img.complete && !img.naturalWidth) img.remove();
+  });
   if ($("#topics")) $("#topics").value = topic;
   icons();
 }
@@ -480,6 +525,8 @@ $("#add").onclick = () => {
               return {
                 product,
                 source: $("#paste select").value,
+                productUrl: $("#listingUrl").value.trim(),
+                image: $("#imageUrl").value.trim(),
                 rating: Number(match[1]),
                 text: match[2],
               };

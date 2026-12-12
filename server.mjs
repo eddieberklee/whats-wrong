@@ -1,7 +1,7 @@
 import http from "node:http";
 import { randomUUID } from "node:crypto";
 import { readFile, readdir } from "node:fs/promises";
-import { report, scrape, marketplace } from "./reviews.mjs";
+import { report, scrape, marketplace, productImage } from "./reviews.mjs";
 import { diagnose } from "./engine.mjs";
 import { sample } from "./sample.mjs";
 const port = Number(process.env.PORT || 4317);
@@ -35,6 +35,8 @@ function save(data, example) {
         .slice(0, 300)
         .map((s) => ({
           source: s.source.slice(0, 60),
+          image: productImage(s.image),
+          productUrl: marketplace(s.productUrl) ? s.productUrl : undefined,
           negative: typeof s.negative === "boolean" ? s.negative : undefined,
           product:
             typeof s.product === "string" ? s.product.slice(0, 120) : undefined,
@@ -84,7 +86,7 @@ http
     res.setHeader("Cache-Control", "no-store");
     res.setHeader(
       "Content-Security-Policy",
-      "default-src 'self'; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+      "default-src 'self'; img-src 'self' https://m.media-amazon.com https://images-na.ssl-images-amazon.com https://i.etsystatic.com; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
     );
     if (!["localhost:" + port, "127.0.0.1:" + port].includes(req.headers.host))
       return json({ error: "Local use only" }, 403);

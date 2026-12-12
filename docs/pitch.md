@@ -9,7 +9,7 @@ Imagine shipping a beautiful keyboard display stand and learning that loose hard
 ## Demo plan
 
 1. Enter a keyboard stand maker’s URL. Explain how CompanyEnrich confirmed the category and Amazon search supplied the product IDs for three competing listings. Use the saved local report on stage and label it as a previous run.
-2. Show the three leading themes. Open surface defects and inspect the comments. Nine of 31 low-rated entries matched this theme. The evidence came from one platform, even though several products were involved.
+2. Show the three leading themes. Click a competitor’s review count to isolate one product. Show its photo beside a complaint, then open the linked listing. Reset filters and inspect surface defects across all products. Nine of 31 low-rated entries matched this theme. The evidence came from one platform, even though several products were involved.
 3. Show a practical change. Bag the metal rods separately, run a transit test, then check for scratches. Treat this as an experiment, not a proven fix.
 4. Switch to the fictional travel mug example to show how a complaint can span several sources. Explain why an ad or a shop rating cannot corroborate a complaint.
 

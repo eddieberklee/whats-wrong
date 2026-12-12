@@ -1,5 +1,10 @@
 # Build log
 
+## 2026-12-12 — Product photos and links
+
+Matched all 99 reviews to three product photos by ASIN. Verified the three linked thumbnails on desktop and the source comments at 390 px. The listing photo represents the product family and may differ from the variant reviewed. Missing photos use a placeholder.
+
+
 ## 2026-12-12 — First competitor report
 
 - Added a company URL home page, a local API, an agent skill, a Micro collector and a three-topic report. The browser reads the homepage and prepares the agent request. Paid research runs separately.
