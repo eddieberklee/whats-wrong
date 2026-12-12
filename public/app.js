@@ -365,7 +365,17 @@ function show(result) {
     data.reportPath = "/?report=" + key;
     sessionStorage.setItem(key, JSON.stringify(data));
   }
-  $("#kind").textContent = data.title;
+  const kind = $("#kind");
+  kind.textContent = data.title;
+  if (data.targetUrl && /^https?:\/\//i.test(data.targetUrl)) {
+    const name = data.title.split(" · ")[0];
+    const link = document.createElement("a");
+    link.href = data.targetUrl;
+    link.textContent = name;
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    kind.replaceChildren(link, data.title.slice(name.length));
+  }
   if (!data.example && location.search !== data.reportPath.slice(1))
     history.pushState(null, "", data.reportPath);
   view = "Overview";

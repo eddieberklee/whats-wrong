@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import {
   mkdir,
   readFile,
@@ -14,8 +15,14 @@ for (const name of await readdir("public/ads")) {
     await copyFile("public/ads/" + name, out + "/ads/" + name);
 }
 await mkdir(out + "/icons", { recursive: true });
-for (const name of ["app.js", "index.html", "style.css"])
-  await copyFile("public/" + name, out + "/" + name);
+let html = await readFile("public/index.html", "utf8");
+for (const name of ["app.js", "style.css"]) {
+  const bytes = await readFile("public/" + name);
+  const version = createHash("sha256").update(bytes).digest("hex").slice(0, 12);
+  html = html.replace("/" + name, "/" + name + "?v=" + version);
+  await writeFile(out + "/" + name, bytes);
+}
+await writeFile(out + "/index.html", html);
 await copyFile(
   "node_modules/@fontsource-variable/dm-sans/files/dm-sans-latin-wght-normal.woff2",
   out + "/sans.woff2",

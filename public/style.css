@@ -847,3 +847,13 @@ dialog:has(.full-ad) {
 .ad-preview:hover {
   opacity: 0.95;
 }
+
+#kind a {
+  color: var(--blue, #275cfa);
+  text-decoration: underline;
+  text-decoration-color: currentColor;
+  text-underline-offset: 3px;
+}
+#kind a:hover {
+  color: #123ead;
+}
