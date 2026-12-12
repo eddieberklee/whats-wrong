@@ -788,3 +788,62 @@ td .productCard strong {
 .card .evidence {
   margin-top: auto;
 }
+.ad {
+  border-top: 1px solid var(--line);
+  padding: 16px 0 18px;
+  font-size: 14px;
+}
+.ad .blue,
+.ad small {
+  font-size: 12px;
+}
+.ad small {
+  color: #5b6982;
+}
+.creative {
+  border-radius: 12px;
+  overflow: hidden;
+  margin: 12px 0;
+  background: #f4f7fc;
+  color: #566987;
+  line-height: 1.5;
+}
+.creative:not(:has(canvas)) {
+  padding: 18px;
+}
+.creative canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+.adtools {
+  font-size: 12px;
+  color: #586b89;
+  margin-top: 10px;
+}
+.adtools summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+.adtools p {
+  line-height: 1.5;
+}
+
+.ad-preview,
+.full-ad {
+  display: block;
+  width: 100%;
+  height: auto;
+  border: 0;
+  padding: 0;
+  border-radius: 10px;
+}
+.ad-preview {
+  cursor: zoom-in;
+}
+dialog:has(.full-ad) {
+  width: min(680px, 94vw, 76dvh);
+}
+.ad-preview:hover {
+  opacity: 0.95;
+}

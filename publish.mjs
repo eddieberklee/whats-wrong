@@ -8,6 +8,11 @@ import {
 import { prepare } from "./prepare.mjs";
 import { savedKey } from "./saved.mjs";
 const out = ".deploy/site";
+await mkdir(out + "/ads", { recursive: true });
+for (const name of await readdir("public/ads")) {
+  if (/^[a-z0-9-]+\.webp$/.test(name))
+    await copyFile("public/ads/" + name, out + "/ads/" + name);
+}
 await mkdir(out + "/icons", { recursive: true });
 for (const name of ["app.js", "index.html", "style.css"])
   await copyFile("public/" + name, out + "/" + name);
@@ -85,6 +90,7 @@ for (const key of process.argv.slice(2)) {
     );
   reports[key] = {
     title: r.title,
+    targetUrl: r.targetUrl || "https://" + key,
     reportPath: "/?report=" + key,
     snapshot: true,
     reviews,

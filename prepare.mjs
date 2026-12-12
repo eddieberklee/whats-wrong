@@ -1,6 +1,8 @@
 import { report, productImage, marketplace } from "./reviews.mjs";
+import { productPage } from "./creative.mjs";
 export function prepare(data, example) {
   const result = report(data);
+  result.targetUrl = productPage(data.targetUrl);
   result.example = !!example;
   result.limitations = Array.isArray(data.limitations)
     ? data.limitations

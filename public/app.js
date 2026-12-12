@@ -82,7 +82,265 @@ async function api(path, payload) {
   if (!response.ok) throw Error(result.error);
   return result;
 }
+const concepts = {
+  "whalebone.shop": {
+    "Surface defects": ["finish", "A finish worth showing off."],
+    "Missing parts": ["parts", "One piece. Zero screws."],
+    Assembly: ["assembly", "Skip the assembly."],
+  },
+  "apple.com/iphone-duo": {
+    "Display failures": ["display", "Protection on the inside."],
+    "Missing promotional credit": ["credit", "Where’s my credit?"],
+    "Camera quality": ["camera", "See it in low light."],
+  },
+};
+function suggestedFix(f) {
+  if (
+    data.targetUrl &&
+    /^(www\.)?whalebone\.shop$/.test(new URL(data.targetUrl).hostname)
+  ) {
+    const fixes = {
+      "Surface defects":
+        "Wrap each stand separately. Inspect the finish under bright light after a transit test.",
+      "Missing parts":
+        "Show the one-piece stand beside the opened box so buyers know exactly what to expect.",
+      Assembly:
+        "Film the setup from unboxing to placing the keyboard. Show that the stand arrives in one piece.",
+    };
+    if (Object.hasOwn(fixes, f.title)) return fixes[f.title];
+  }
+  return f.fix;
+}
+const hooks = {
+  "Surface defects": "What protects the finish?",
+  "Missing parts": "What’s in the box?",
+  Assembly: "How easy is setup?",
+  "Display failures": "How tough is the display?",
+  "Missing promotional credit": "When will your credit arrive?",
+  "Camera quality": "How do night shots look?",
+  "Battery & charging": "How long does a charge last?",
+  "Buttons & controls": "How do the controls feel?",
+  "Warranty & repairs": "What does a repair cost?",
+  "Slipping & stability": "Will it stay put?",
+  "Strength & stability": "How much can it hold?",
+  "Leaks & spills": "Will it leak in your bag?",
+  Durability: "How does it hold up?",
+  "Size & fit": "Will it fit your space?",
+  Insulation: "Still hot at lunchtime?",
+  Cleaning: "How easy is cleanup?",
+  "Delivery & packaging": "How will it arrive?",
+  "Listing accuracy": "What will yours look like?",
+  "Value for money": "What does the price include?",
+  "Customer support": "Who can help after checkout?",
+};
+let productPhoto;
+const replacements = new Map();
+function adBlock(topic) {
+  return (
+    '<div class="ad" data-topic="' +
+    esc(topic) +
+    '"><div class="line"><strong>Ad concept</strong><button class="blue change">Change photo</button></div><div class="creative" aria-live="polite">Preparing image…</div><input type="file" accept="image/jpeg,image/png,image/webp" hidden><div class="line"><small></small><button class="blue save" hidden>Save PNG</button></div><details class="adtools"><summary>Use Micro</summary><p>Copy a brief for your Micro agent. Review its quote, then import the square ad here.</p><button class="blue brief">Copy brief</button> · <button class="blue import-ad">Import ad</button></details></div>'
+  );
+}
+async function sitePhoto(url) {
+  const response = await fetch("/api/photo", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ url }),
+  });
+  if (!response.ok) throw Error();
+  return createImageBitmap(await response.blob());
+}
+async function drawAd(box) {
+  const topic = box.dataset.topic,
+    url = data.targetUrl && new URL(data.targetUrl);
+  const brand = url?.hostname.replace(/^www\./, "") || data.title;
+  const key = url && brand + url.pathname.replace(/\/+$/, "");
+  const concept = concepts[key]?.[topic],
+    replacement = replacements.get(topic);
+  const area = box.querySelector(".creative"),
+    save = box.querySelector(".save"),
+    label = box.querySelector("small"),
+    file = box.querySelector("input");
+  let finished = false;
+  box.querySelector(".change").onclick = () => {
+    finished = false;
+    file.click();
+  };
+  box.querySelector(".import-ad").onclick = () => {
+    finished = true;
+    file.click();
+  };
+  box.querySelector(".brief").onclick = async (event) => {
+    const button = event.currentTarget;
+    try {
+      await navigator.clipboard.writeText(
+        "Use the whats-wrong skill and Micro to create one square ad for " +
+          JSON.stringify(url?.href || brand) +
+          ". Address this competitor complaint: " +
+          JSON.stringify(topic) +
+          ". Use the target product photo as the reference. Verify claims on the product site. Quote Replicate GPT Image 2.5 Flare first and ask before spending. Return the finished image file.",
+      );
+      button.textContent = "Brief copied";
+    } catch {
+      button.textContent = "Clipboard unavailable";
+    }
+  };
+  file.onchange = async () => {
+    const photo = file.files[0];
+    if (!photo) return;
+    try {
+      if (photo.size > 10000000) throw Error();
+      const bitmap = await createImageBitmap(photo);
+      if (!box.isConnected) return;
+      if (finished && bitmap.width !== bitmap.height) {
+        bitmap.close();
+        label.textContent = "Choose a square ad.";
+        return;
+      }
+      replacement?.bitmap.close();
+      replacements.set(topic, { bitmap, finished });
+      render();
+    } catch {
+      label.textContent = "Use an image under 10 MB.";
+    }
+  };
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 1080;
+  const ctx = canvas.getContext("2d");
+  let generated = replacement?.finished;
+  if (generated) ctx.drawImage(replacement.bitmap, 0, 0, 1080, 1080);
+  if (concept && !replacement) {
+    try {
+      const img = new Image();
+      img.src = "/ads/" + concept[0] + ".webp";
+      await img.decode();
+      ctx.drawImage(img, 0, 0, 1080, 1080);
+      generated = true;
+    } catch {}
+  }
+  const hook = replacement?.finished
+    ? "Imported ad"
+    : generated
+      ? concept[1]
+      : hooks[topic] || topic;
+  if (!generated) {
+    let img = replacement?.bitmap;
+    if (!img && url) {
+      try {
+        img = await (productPhoto ??= sitePhoto(url.href));
+      } catch {}
+    }
+    if (!box.isConnected) return;
+    if (!img) {
+      area.textContent =
+        "Choose a product photo to create an ad for “" + topic + "”.";
+      box.querySelector(".change").textContent = "Add photo";
+      return;
+    }
+    await document.fonts.ready;
+    const tone = ["#152447", "#362353", "#004e49"][
+      Number(box.closest(".card").className.match(/rank(\d)/)[1])
+    ];
+    ctx.fillStyle = tone;
+    ctx.fillRect(0, 0, 1080, 1080);
+    ctx.fillStyle = "#fff";
+    ctx.font = "600 40px DM";
+    ctx.fillText(brand, 60, 83, 950);
+    ctx.font = "800 74px DM";
+    const words = hook.split(" ");
+    let line = "",
+      y = 200;
+    for (const word of words) {
+      if (ctx.measureText(line + word).width > 955) {
+        ctx.fillText(line, 60, y);
+        y += 83;
+        line = "";
+      }
+      line += word + " ";
+    }
+    ctx.fillText(line, 60, y, 955);
+    const h = 1080 - y - 66,
+      scale = Math.min(1080 / img.width, h / img.height);
+    ctx.fillStyle = "white";
+    ctx.fillRect(0, 1080 - h, 1080, h);
+    ctx.drawImage(
+      img,
+      (1080 - img.width * scale) / 2,
+      1080 - (h + img.height * scale) / 2,
+      img.width * scale,
+      img.height * scale,
+    );
+  }
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute(
+    "aria-label",
+    brand + " ad concept for " + topic + ". " + hook,
+  );
+  const preview = document.createElement("button");
+  preview.className = "ad-preview";
+  preview.setAttribute("aria-label", "Enlarge ad for " + topic);
+  preview.append(canvas);
+  area.replaceChildren(preview);
+  preview.onclick = () => {
+    modal(
+      "Ad concept · " + esc(topic),
+      '<canvas class="full-ad" width="1080" height="1080"></canvas><p></p><div class="line"></div>',
+    );
+    $("#body canvas").getContext("2d").drawImage(canvas, 0, 0);
+    $("#body p").textContent =
+      label.textContent +
+      " · " +
+      (generated && !replacement
+        ? {
+            display:
+              "Scratch resistance addresses surface wear. It does not establish how long the screen will function.",
+            camera:
+              "The scene is AI-generated. Replace it with a real camera sample before using this ad.",
+            credit:
+              "Confirm eligibility and credit timing for the specific promotion.",
+            assembly:
+              "Compare the rendered stand with the real design before publishing.",
+            parts:
+              "Verify the model and included accessories before publishing.",
+            finish:
+              "Confirm the texture and finish against the product photo before publishing.",
+          }[concept[0]]
+        : "Check product details and claims before publishing.");
+    if (url) {
+      const link = document.createElement("a");
+      link.href = url.href;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "View product page ↗";
+      $("#body .line").append(link);
+    }
+    const download = save.cloneNode(true);
+    download.onclick = () => save.click();
+    $("#body .line").append(download);
+  };
+  label.textContent = replacement?.finished
+    ? "Imported draft"
+    : generated
+      ? "AI draft · Micro"
+      : "Photo layout";
+  save.hidden = false;
+  save.onclick = () => {
+    const a = document.createElement("a");
+    a.download =
+      brand.replace(/[^a-z0-9.-]/gi, "-") +
+      "-" +
+      topic.toLowerCase().replace(/\W+/g, "-") +
+      ".png";
+    a.href = canvas.toDataURL();
+    a.click();
+  };
+}
+
 function show(result) {
+  productPhoto = undefined;
+  for (const photo of replacements.values()) photo.bitmap.close();
+  replacements.clear();
   data = result;
   $("#home").hidden = true;
   $("nav").hidden = false;
@@ -263,7 +521,7 @@ function render() {
             '</span></div><div class="solution"><strong>' +
             icon("lightbulb") +
             "Suggested fix</strong><p>" +
-            esc(f.fix) +
+            esc(suggestedFix(f)) +
             '</p></div><button class="blue evidence" data-issue="' +
             esc(f.title) +
             '">View ' +
@@ -271,7 +529,9 @@ function render() {
             " comment" +
             (f.items.length === 1 ? "" : "s") +
             icon("arrow-right") +
-            "</button></section>"
+            "</button>" +
+            (i < 3 && !data.example ? adBlock(f.title) : "") +
+            "</section>"
           );
         })
         .join("") +
@@ -334,7 +594,7 @@ function render() {
             "<article><h3>" +
             esc(f.title) +
             "</h3><p>" +
-            esc(f.fix) +
+            esc(suggestedFix(f)) +
             '</p><button class="blue" data-issue="' +
             esc(f.title) +
             '">Read evidence ' +
@@ -385,6 +645,7 @@ function render() {
       data.limitations.map((x) => "<p>" + esc(x) + "</p>").join("") +
       "</details>";
   $("#content").innerHTML = html;
+  document.querySelectorAll(".ad").forEach(drawAd);
   document.querySelectorAll(".thumb img").forEach((img) => {
     img.onerror = () => img.remove();
     if (img.complete && !img.naturalWidth) img.remove();
@@ -474,7 +735,7 @@ $("#add").onclick = () => {
       business.value +
       " in the category “" +
       term.value +
-      "”. Verify the brand with CompanyEnrich. Find competing listings on Amazon and Etsy, exclude our own brand, then check reviews, Reddit and YouTube for recurring complaints. Quote costs before spending. Return the local report link.";
+      "”. Include the original company or product URL as targetUrl in the evidence JSON. Verify the brand with CompanyEnrich. Find competing listings on Amazon and Etsy, exclude our own brand, then check reviews, Reddit and YouTube for recurring complaints. Quote costs before spending. Return the local report link.";
   };
   term.oninput = prompt;
   business.oninput = () => {
@@ -564,6 +825,16 @@ $("#add").onclick = () => {
         for (const key of ["reviews", "signals", "keywords", "limitations"])
           payload[key] = [...(data[key] || []), ...(payload[key] || [])];
         payload.query ??= data.title;
+      }
+      if (!payload.targetUrl) {
+        const typed = business.value.trim();
+        payload.targetUrl = typed
+          ? typed.includes("://")
+            ? typed
+            : "https://" + typed
+          : !data?.snapshot
+            ? data?.targetUrl
+            : undefined;
       }
       payload.reviews = payload.reviews.filter((r) => r?.rating !== null);
       const result = await api("/api/market", payload);

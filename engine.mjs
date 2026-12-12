@@ -87,7 +87,7 @@ async function resolvePublic(url) {
   return records[0];
 }
 
-export async function fetchPage(initial) {
+export async function fetchPage(initial, image = false) {
   let url = validateURL(initial);
   const deadline = Date.now() + TIMEOUT_MS;
   for (let redirects = 0; redirects <= MAX_REDIRECTS; redirects++) {
@@ -112,7 +112,9 @@ export async function fetchPage(initial) {
           family: record.family,
           headers: {
             "user-agent": "WhatsWrong/1.0 (+homepage diagnostic)",
-            accept: "text/html,application/xhtml+xml",
+            accept: image
+              ? "image/jpeg,image/webp,image/png"
+              : "text/html,application/xhtml+xml",
           },
           lookup: (_host, _options, callback) =>
             callback(null, record.address, record.family),
@@ -137,9 +139,13 @@ export async function fetchPage(initial) {
             return;
           }
           if (
-            !/^\s*(text\/html|application\/xhtml\+xml)(?:\s*;|\s*$)/i.test(
-              res.headers["content-type"] || "",
-            )
+            image
+              ? !/^image\/(png|jpeg|webp)$/i.test(
+                  res.headers["content-type"]?.split(";")[0],
+                )
+              : !/^\s*(text\/html|application\/xhtml\+xml)(?:\s*;|\s*$)/i.test(
+                  res.headers["content-type"] || "",
+                )
           ) {
             res.resume();
             reject(new Error("The URL did not return an HTML page."));
@@ -156,7 +162,14 @@ export async function fetchPage(initial) {
             chunks.push(chunk);
           });
           res.on("end", () =>
-            resolve({ html: Buffer.concat(chunks).toString("utf8") }),
+            resolve(
+              image
+                ? {
+                    bytes: Buffer.concat(chunks),
+                    type: res.headers["content-type"].split(";")[0],
+                  }
+                : { html: Buffer.concat(chunks).toString("utf8") },
+            ),
           );
           res.on("error", reject);
           res.on("aborted", () =>
@@ -172,6 +185,7 @@ export async function fetchPage(initial) {
       req.on("error", reject);
     });
     if (!response.redirect) {
+      if (image) return response;
       const $ = cheerio.load(response.html);
       removeHidden($);
       assertNotChallenge($, bodyText($));

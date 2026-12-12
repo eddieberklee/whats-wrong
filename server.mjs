@@ -4,7 +4,8 @@ import { readFile, readdir } from "node:fs/promises";
 import { scrape } from "./scrape.mjs";
 import { marketplace } from "./reviews.mjs";
 import { prepare } from "./prepare.mjs";
-import { diagnose } from "./engine.mjs";
+import { photoURL } from "./creative.mjs";
+import { diagnose, fetchPage } from "./engine.mjs";
 import { sample } from "./sample.mjs";
 import { savedKey } from "./saved.mjs";
 const port = Number(process.env.PORT || 4317);
@@ -21,13 +22,17 @@ const types = {
   css: "text/css",
   js: "text/javascript",
   woff2: "font/woff2",
+  webp: "image/webp",
   svg: "image/svg+xml",
 };
 function save(data, example, key) {
   const result = prepare(data, example);
   const id = key || randomUUID();
   result.reportPath = "/?report=" + id;
-  if (key) return result;
+  if (key) {
+    result.targetUrl ??= "https://" + key;
+    return result;
+  }
   if (reports.size >= 30) reports.delete(reports.keys().next().value);
   reports.set(id, result);
   return result;
@@ -77,6 +82,8 @@ http
         let file = Object.hasOwn(files, pathname) ? files[pathname] : null;
         if (/^\/icons\/[a-z0-9-]+\.svg$/.test(pathname))
           file = "node_modules/lucide-static" + pathname;
+        if (/^\/ads\/[a-z0-9-]+\.webp$/.test(pathname))
+          file = "public" + pathname;
         if (!file) return json({ error: "Not found" }, 404);
         const bytes = await readFile(new URL(file, import.meta.url));
         res.setHeader("Content-Type", types[file.split(".").pop()]);
@@ -85,7 +92,7 @@ http
       }
       if (
         req.method !== "POST" ||
-        !["/api/diagnose", "/api/market"].includes(pathname)
+        !["/api/diagnose", "/api/market", "/api/photo"].includes(pathname)
       )
         return json({ error: "Not found" }, 404);
       if (
@@ -102,6 +109,15 @@ http
           return json({ error: "Import under 1 MB." }, 413);
       }
       const data = JSON.parse(raw);
+      if (pathname === "/api/photo") {
+        const photo = await fetchPage(
+          photoURL(await fetchPage(data.url)),
+          true,
+        );
+        res.setHeader("Content-Type", photo.type);
+        res.end(photo.bytes);
+        return;
+      }
       if (pathname === "/api/market") return json(save(data));
       if (["all", "etsy", "amazon"].includes(data.example))
         return json(

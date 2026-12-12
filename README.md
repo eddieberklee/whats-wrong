@@ -6,6 +6,12 @@ Learn from competitors’ unhappy customers before you ship. Start with a compan
 
 Both reports are saved research runs. For other URLs, use the generated agent request or import reviews. The public app holds new imports in the current browser session.
 
+## From complaints to ads
+
+Open a saved report and click an ad under a top complaint to compare it with the target product page or download a 1080 × 1080 PNG. AI drafts can change product details. Verify the image and claims before use.
+
+For a new report, include the original company or product page as `targetUrl` in your review JSON. The site makes a free layout with the page’s preview photo and a question about each complaint. **Change photo** replaces that card’s image locally. For a generated draft, select **Use Micro → Copy brief**, send it to your Micro agent, approve its quote, then use **Import ad** to load the square result. Download edits before refreshing. No paid order runs on page load.
+
 ## Run locally
 
 Use Node 22.12+ and npm.
