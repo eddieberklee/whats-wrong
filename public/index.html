@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>What's Wrong? · Review intelligence</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script type="module" src="/app.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <a class="logo" href="/"
+          ><svg viewBox="0 0 36 36" width="36" height="36">
+            <rect width="36" height="36" rx="10" fill="#275cfa" />
+            <path
+              d="M9 12v9m8-13v16m8-10v5"
+              stroke="white"
+              stroke-width="4"
+              stroke-linecap="round"
+            />
+            <circle cx="25" cy="26" r="2.2" fill="white" /></svg
+          >What’s Wrong?</a
+        >
+        <nav hidden>
+          <button data-view="Overview">Overview</button
+          ><button data-view="Reviews">Reviews</button
+          ><button data-view="Opportunities">Opportunities</button>
+        </nav>
+        <button id="skill"><i data-icon="terminal"></i> Agent skill</button>
+      </div>
+    </header>
+    <section class="wrap" id="home">
+      <div class="hero">
+        <div class="eyebrow">COMPETITOR RESEARCH</div>
+        <h1>What frustrates your <br />competitors’ customers?</h1>
+        <p>
+          Enter your company website to find competing products and see what
+          buyers wish they’d done differently.
+        </p>
+        <form id="lookup">
+          <i data-icon="globe"></i
+          ><input
+            required
+            autocomplete="url"
+            aria-label="Company website"
+            placeholder="Enter a company URL"
+            inputmode="url"
+          /><button class="primary">
+            Research company <i data-icon="arrow-right"></i>
+          </button>
+        </form>
+        <div id="notice" role="status"></div>
+        <div id="saved"></div>
+      </div>
+      <div class="panel example">
+        <div class="line">
+          <div>
+            <small>Sample report</small>
+            <h2>Travel mugs</h2>
+          </div>
+          <a href="/?sample=1"
+            >Explore report <i data-icon="arrow-right"></i
+          ></a>
+        </div>
+        <div id="mini"></div>
+      </div>
+      <button id="manual" class="blue">Import reviews or a product link</button>
+    </section>
+    <main class="wrap" hidden>
+      <div class="line">
+        <div>
+          <div class="eyebrow" id="kind">Review intelligence</div>
+          <h1 id="heading">Competitor reviews</h1>
+        </div>
+        <div class="actions">
+          <button id="export" class="outline">
+            <i data-icon="download"></i>Export</button
+          ><button id="add" class="primary">
+            <i data-icon="plus"></i>Add reviews
+          </button>
+        </div>
+      </div>
+      <div id="filters">
+        <select aria-label="Source" id="source">
+          <option value="">All marketplaces</option>
+          <option>Amazon</option>
+          <option>Etsy</option>
+          <option>Imported</option>
+        </select>
+        <select aria-label="Competitor" id="product"></select
+        ><span id="sample"></span><button id="reset">Reset filters</button>
+      </div>
+      <div id="content" aria-live="polite">Loading reviews…</div>
+      <footer>
+        Complaints include 1–3 star reviews and flagged community comments. Each
+        review is assigned one topic using English keywords. Counts describe
+        this sample only.
+      </footer>
+    </main>
+    <dialog id="dialog">
+      <div class="line">
+        <h2 id="dialogTitle"></h2>
+        <button aria-label="Close" id="close"><i data-icon="x"></i></button>
+      </div>
+      <div id="body"></div>
+    </dialog>
+    <template id="import"
+      ><form>
+        <p>
+          Start with one listing or import a batch of reviews. The first import
+          replaces the example data.
+        </p>
+        <select id="mode" aria-label="Import method">
+          <option value="business">Business website</option>
+          <option value="link">Amazon or Etsy product link</option>
+          <option value="paste">Paste rated reviews</option>
+          <option value="json">Import JSON from the skill</option>
+        </select>
+        <section id="business">
+          <label>Business URL<input placeholder="www.example.com" /></label>
+          <div id="suggest" hidden>
+            <label>Product or category<input /></label>
+            <p>
+              Copy this request into your agent with the What's Wrong skill to
+              collect evidence through Micro.
+            </p>
+            <textarea readonly rows="6"></textarea>
+          </div>
+        </section>
+        <section id="link" hidden>
+          <label
+            >Product link<input
+              type="text"
+              placeholder="https://www.amazon.com/dp/…"
+          /></label>
+          <p>
+            Reads reviews visible in public HTML. If the marketplace restricts
+            access, paste reviews or use the agent skill.
+          </p>
+        </section>
+        <section id="paste" hidden>
+          <label
+            >Competitor or product<input placeholder="Brand and model" /></label
+          ><label
+            >Marketplace<select>
+              <option>Amazon</option>
+              <option>Etsy</option>
+              <option>Imported</option>
+            </select></label
+          ><label
+            >One review per line, starting with its star rating<textarea
+              rows="6"
+              placeholder="1 The lid leaks in my bag.&#10;2 The handle broke after a week."
+            ></textarea>
+          </label>
+        </section>
+        <section id="json" hidden>
+          <label
+            >Evidence JSON<textarea
+              rows="7"
+              placeholder='{"reviews":[{"rating":2,"text":"The lid leaks."}]}'
+            ></textarea>
+          </label>
+        </section>
+        <p id="error" role="alert"></p>
+        <button class="primary" type="submit">Find search terms</button>
+      </form></template
+    >
+  </body>
+</html>

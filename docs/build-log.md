@@ -1,5 +1,13 @@
 # Build log
 
+## 2026-12-12 — First competitor report
+
+- Added a company URL home page, a local API, an agent skill, a Micro collector and a three-topic report. The browser reads the homepage and prepares the agent request. Paid research runs separately.
+- A keyboard display stand test used CompanyEnrich, Amazon search, three Amazon review requests, Etsy search, Reddit search, YouTube search and comments, and DataForSEO. Ten calls settled for $0.02660 total. The keyword service returned an invalid-task error and charged zero. Meta ads were only quoted.
+- Across three competitor listings, 100 review rows became 99 after removing a duplicate. Of 31 entries rated 1–3 stars, nine matched surface defects, five missing parts, and four each assembly and stability. Rule order breaks ties. Amazon provided no review IDs. Etsy returned 12 listings including two from the target shop. Its direct HTML request returned 403. Only Amazon supplied qualifying negative comments.
+- Tested the mobile layout at 390 px, the local saved report, a competitor filter, and the 11-comment drill-down on the synthetic example. The Python helper returned the same live report counts. The source guide covers reproduction. Private test data stays outside version control.
+
+
 ## 2026-12-12 — Judging criteria
 
 Recorded all five criteria from Micro’s judging slide 08 in the [working pitch](pitch.md#judging-rubric). The demo plan pairs a timed comparison with a second use case. These are proposed tests. No results have been measured yet.

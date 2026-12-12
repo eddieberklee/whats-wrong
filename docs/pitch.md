@@ -2,16 +2,16 @@
 
 ## Opening
 
-Who runs into the problem? Describe one moment when they get stuck, what they do today, and what that costs them.
+Imagine shipping a beautiful keyboard display stand and learning that loose hardware scratched the acrylic in transit. What if you could catch that risk before packing the first box?
 
-**One-sentence pitch** — We help [person] do [task] by [approach], so they can [observable result].
+**What's Wrong? turns negative reviews of competing products into a short list of mistakes to avoid, with the comments behind every finding.**
 
 ## Demo plan
 
-1. Show one go-to-market task someone does by hand. Establish the time and cost of getting a usable result.
-2. Run the same task live. Pause where one Micro endpoint’s output changes what the next endpoint does. Show the decision that would be hard to make by hand.
-3. Compare the two results against the same success criteria. Show elapsed time and actual cost per successful run.
-4. Switch to a second industry or team. Show what changes in the input and what stays the same in the workflow.
+1. Enter a keyboard stand maker’s URL. Explain how CompanyEnrich confirmed the category and Amazon search supplied the product IDs for three competing listings. Use the saved local report on stage and label it as a previous run.
+2. Show the three leading themes. Open surface defects and inspect the comments. Nine of 31 low-rated entries matched this theme. The evidence came from one platform, even though several products were involved.
+3. Show a practical change. Bag the metal rods separately, run a transit test, then check for scratches. Treat this as an experiment, not a proven fix.
+4. Switch to the fictional travel mug example to show how a complaint can span several sources. Explain why an ad or a shop rating cannot corroborate a complaint.
 
 ## Judging rubric
 
@@ -29,8 +29,8 @@ Source — Micro GTM Automation Hackathon, judging slide 08. Judges score each c
 
 ## Closing
 
-Return to the person in the opening. Show what they can now do, name the biggest remaining limitation, and explain the next experiment.
+What would you change before shipping the next box? For this seller, a packaging test is a concrete place to start. The [first research run](build-log.md) cost $0.02660 in Micro charges. We still need a timed manual comparison and a second live category before claiming time savings or broader results.
 
-## Evidence
+## Next experiment
 
-No product claims yet. Link each claim to a verified result in the [build log](build-log.md) before using it in slides or a live demo.
+A daily email could highlight new complaints, changes in source coverage and emerging workarounds. Establish stable review identifiers and a baseline first so repeat reviews do not look like new complaints.

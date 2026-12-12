@@ -1,6 +1,36 @@
-# whats-wrong
+# What's Wrong?
 
-A public hackathon project in development.
+Learn from competitors’ unhappy customers before you ship. Start with a company URL, investigate comparable products, and see the three most frequent complaint topics, the platforms behind them, and the individual comments.
 
-- [Working pitch](docs/pitch.md) tracks the story, judging criteria, and demo plan.
-- [Build log](docs/build-log.md) records what works, how we tested it, and what changed in the pitch.
+## Run locally
+
+Use Node 22.12+ and npm.
+
+```sh
+npm ci
+npm start
+```
+
+Open [the home page](http://localhost:4317/) or [the fictional travel mug report](http://localhost:4317/?sample=1). Run `npm test` for offline checks.
+
+- **Company URL** reads the public homepage and suggests an editable search term. Copy the research request into an agent with the [skill](skills/whats-wrong/SKILL.md) and Micro connected. The website itself never buys data.
+- **Import reviews** accepts a public Etsy or Amazon listing, rated comments pasted one per line, or the JSON from the [Micro collector](docs/sources.md). Some sites block HTML requests or hide reviews behind JavaScript. Use a permitted export when that happens.
+- **Report** ranks complaint themes by comment count. Each card opens the comments behind it. Source links point to the review when supplied, otherwise the listing when available. Opportunities suggests product tests and separates market context from complaints.
+
+Reports stay in server memory for the last 30 runs. Export a JSON copy before restarting. To pin a report to a domain locally, put the normalized evidence JSON in `.local-reports/example.com.json` and restart. Omit www. This directory is ignored by Git. Never commit raw reviews, credentials or customer data.
+
+## Agent and API
+
+Install the [skill folder](skills/whats-wrong) in your agent's skills directory. With Python 3 and the server running, try `python3 skills/whats-wrong/scripts/diagnose.py --example amazon`. The agent can use Micro MCP with its own sign-in. The optional standalone collector uses a separate API key.
+
+POST JSON to `/api/market` with `{"query":"Keyboard stands","reviews":[{"product":"Example stand","rating":2,"source":"Etsy","text":"Missing screws"}]}`. Open the returned `reportPath` on the same server. POST `{"example":"all"}` to `/api/diagnose` for the demo.
+
+The engine uses English keyword rules and assigns one topic per comment. Ratings of 1–3 stars count as negative. Reddit posts and YouTube comments can be flagged explicitly or matched by complaint phrases. Inspect source text for ambiguous matches. Exact repeated text within a product and platform counts once. Unknown platforms do not increase source counts. These are sample counts, not market estimates.
+
+[Working pitch](docs/pitch.md) · [Build log](docs/build-log.md) · [Source guide](docs/sources.md)
+
+## Journal
+
+### 2026-12-12 12:36 — First interactive report
+
+<img src="docs/journal/2026-12-12-overview.png" width="480" alt="Fictional travel mug competitor analysis">

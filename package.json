@@ -1,0 +1,26 @@
+{
+  "name": "whats-wrong",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "start": "node server.mjs",
+    "test": "node --test",
+    "format": "prettier --write public/*.js public/*.css public/*.html *.mjs package.json"
+  },
+  "dependencies": {
+    "@fontsource-variable/dm-sans": "^5.3.1",
+    "cheerio": "^1.2.0",
+    "ipaddr.js": "^2.5.0",
+    "lucide-static": "^1.91.0"
+  },
+  "devDependencies": {
+    "prettier": "^3.10.2"
+  },
+  "overrides": {
+    "css-what": "8.1.0"
+  }
+}
